@@ -1,26 +1,43 @@
 import type { GenerateOptions } from "@/types";
-import { generateMockPost, modifyPost } from "./mock-generator";
 
 export interface AIService {
   generate(options: GenerateOptions): Promise<string>;
   modify(content: string, action: string): Promise<string>;
 }
 
-const DELAY_MS = 1500;
+async function fetchAI<T>(endpoint: string, body: unknown): Promise<T> {
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(
+      (data as { error?: string }).error ?? `AI request failed (${res.status})`,
+    );
+  }
+
+  return res.json() as Promise<T>;
 }
 
-const mockService: AIService = {
+const cursorService: AIService = {
   async generate(options) {
-    await delay(DELAY_MS);
-    return generateMockPost(options);
+    const { content } = await fetchAI<{ content: string }>(
+      "/api/ai/generate",
+      options,
+    );
+    return content;
   },
+
   async modify(content, action) {
-    await delay(600);
-    return modifyPost(content, action);
+    const { content: modified } = await fetchAI<{ content: string }>(
+      "/api/ai/modify",
+      { content, action },
+    );
+    return modified;
   },
 };
 
-export const aiService: AIService = mockService;
+export const aiService: AIService = cursorService;

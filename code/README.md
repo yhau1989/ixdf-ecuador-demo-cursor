@@ -1,5 +1,25 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Environment Setup
+
+Create a `.env.local` file in the `code/` directory with the following variables:
+
+```bash
+cp .env.local.example .env.local
+```
+
+| Variable | Required | Description |
+|---|---|---|
+| `CURSOR_API_KEY` | Yes | Tu API key de Cursor. Obtenla en [Dashboard → Integrations](https://cursor.com/dashboard/integrations). |
+| `CURSOR_MODEL_ID` | No | ID del modelo a usar. Default: `composer-2.5`. |
+
+Example `.env.local`:
+
+```env
+CURSOR_API_KEY=crsr_xxxxxxxxxxxxxxxxxxxx
+CURSOR_MODEL_ID=composer-2.5
+```
+
 ## Getting Started
 
 First, run the development server:
